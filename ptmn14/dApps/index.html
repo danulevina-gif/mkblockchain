@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QurbanChain — Sistem Pelacakan Hewan Kurban</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body>
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="pill-tag">Web3 Supply Chain &bull; Ethereum / Hardhat</div>
+      <h1>QurbanChain</h1>
+      <p class="subtitle">Sistem Pelacakan Rantai Pasok Hewan Kurban Berbasis Smart Contract</p>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation -->
+  <nav class="menu">
+    <div class="menu-inner">
+      <a href="#seksi-wallet">Wallet</a>
+      <a href="#seksi-data">Data On-Chain</a>
+      <a href="#seksi-daftar">Daftarkan Hewan</a>
+      <a href="#seksi-status">Ubah Status</a>
+      <a href="#seksi-transfer">Transfer Pemilik</a>
+      <a href="#seksi-dokumen">Dokumen IPFS</a>
+      <a href="#seksi-feed">Live Feed</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Baris 1: Wallet & Ringkasan Cepat -->
+    <div class="grid-top">
+      <!-- Wallet Card -->
+      <section class="card wallet-card" id="seksi-wallet">
+        <div class="card-header">
+          <h2>Koneksi Dompet</h2>
+          <span class="network-dot" title="Hardhat Localhost">Localhost:8545</span>
+        </div>
+        <div class="wallet-info">
+          <div class="info-box">
+            <span class="info-label">Alamat Wallet Aktif</span>
+            <span id="address" class="mono-text">-</span>
+          </div>
+          <div class="info-box">
+            <span class="info-label">Saldo ETH</span>
+            <span id="saldo" class="mono-text highlight-saldo">-</span>
+          </div>
+        </div>
+        <button id="btnConnect" class="btn-primary btn-full">Connect Wallet</button>
+      </section>
+
+      <!-- Quick Status Card -->
+      <section class="card summary-card">
+        <div class="card-header">
+          <h2>Ringkasan Jaringan</h2>
+          <span class="badge badge-terdaftar">Live Sync</span>
+        </div>
+        <div class="stat-row">
+          <div class="stat-box">
+            <span class="stat-label">Total Hewan Terdaftar</span>
+            <span id="jumlah" class="stat-number">-</span>
+          </div>
+          <div class="stat-box flex-grow">
+            <span class="stat-label">Cek Cepat Hewan #1</span>
+            <p id="status" class="quick-status-text">-</p>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button id="btnMuat" class="btn-secondary">Muat Status #1</button>
+          <button id="btnRefresh" class="btn-outline">Refresh Semua Data</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Baris 2: Daftar Kartu Hewan On-Chain -->
+    <section class="card" id="seksi-data">
+      <div class="card-header">
+        <h2>Daftar Hewan Kurban On-Chain</h2>
+        <span class="muted-hint">Data tersimpan permanen di blockchain</span>
+      </div>
+      <div id="daftar" class="daftar-grid"></div>
+    </section>
+
+    <!-- Baris 3: Kolom Kiri (Form Write) & Kolom Kanan (Live Feed Event) -->
+    <div class="grid-main">
+      <!-- Kolom Kiri: Form Transaksi -->
+      <div class="col-forms">
+        <!-- Form 1: Daftar Hewan -->
+        <section class="card" id="seksi-daftar">
+          <div class="card-header">
+            <h2>1. Daftarkan Hewan Baru</h2>
+            <span class="role-tag">Khusus Admin</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="jenisHewan">Jenis Hewan</label>
+              <select id="jenisHewan">
+                <option value="Sapi">Sapi (Min. 24 bulan)</option>
+                <option value="Kambing">Kambing (Min. 12 bulan)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="beratKg">Berat (kg)</label>
+              <input id="beratKg" type="number" min="1" placeholder="Contoh: 450">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="umurBulan">Umur (bulan)</label>
+              <input id="umurBulan" type="number" min="12" placeholder="Min 12 / 24">
+            </div>
+            <div class="form-group">
+              <label for="kondisiSehat">Syarat Kesehatan</label>
+              <select id="kondisiSehat">
+                <option value="true">Sehat &amp; Tidak Cacat</option>
+                <option value="false">Tidak Sehat / Cacat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lokasiHewan">Lokasi Kandang / Peternakan</label>
+            <input id="lokasiHewan" placeholder="Contoh: Peternakan Cirebon">
+          </div>
+
+          <button id="btnDaftar" class="btn-primary btn-full">Daftarkan ke Blockchain</button>
+          <p id="elDaftar" class="tx">Siap mendaftarkan hewan baru.</p>
+        </section>
+
+        <!-- Form 2: Ubah Status -->
+        <section class="card" id="seksi-status">
+          <div class="card-header">
+            <h2>2. Perbarui Status Perjalanan</h2>
+            <span class="role-tag">Berurutan +1</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pilihHewan">Pilih Hewan</label>
+              <select id="pilihHewan"></select>
+            </div>
+            <div class="form-group">
+              <label for="pilihStatus">Status Berikutnya</label>
+              <select id="pilihStatus">
+                <option value="1">1 - Dalam Perjalanan</option>
+                <option value="2">2 - Sampai Tujuan</option>
+                <option value="3">3 - Telah Disembelih</option>
+              </select>
+            </div>
+          </div>
+          <button id="btnKirim" class="btn-primary btn-full">Kirim Perubahan Status</button>
+          <p id="elTx" class="tx">Belum ada transaksi perubahan status.</p>
+        </section>
+
+        <!-- Form 3: Transfer Kepemilikan -->
+        <section class="card" id="seksi-transfer">
+          <div class="card-header">
+            <h2>3. Transfer Kepemilikan</h2>
+            <span class="role-tag">Pemilik / Admin</span>
+          </div>
+          <div class="form-group">
+            <label for="pilihTransferHewan">Pilih Hewan</label>
+            <select id="pilihTransferHewan"></select>
+          </div>
+          <div class="form-group">
+            <label for="penerimaBaru">Alamat Wallet Penerima Baru</label>
+            <input id="penerimaBaru" class="mono-input" list="daftarAkunUji" placeholder="Klik atau ketik 0x..." autocomplete="off">
+            <datalist id="daftarAkunUji">
+              <option value="0x70997970C51812dc3A010C7d01b50e0d17dc79C8">Account #1 (Imported Account 2)</option>
+              <option value="0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC">Account #2 (Hardhat Uji 2)</option>
+              <option value="0x90F79bf6EB2c4f870365E785982E1f101E93b906">Account #3 (Hardhat Uji 3)</option>
+            </datalist>
+          </div>
+          <button id="btnTransfer" class="btn-amber btn-full">Transfer Hak Milik</button>
+          <p id="elTransfer" class="tx">Belum ada transaksi transfer.</p>
+        </section>
+
+        <!-- Form 4: Dokumen IPFS -->
+        <section class="card" id="seksi-dokumen">
+          <div class="card-header">
+            <h2>4. Dokumen Pendukung (IPFS)</h2>
+            <span class="role-tag">Pemilik / Admin</span>
+          </div>
+          <form id="formDokumen">
+            <div class="form-group">
+              <label for="pilihDokumenHewan">Pilih Hewan</label>
+              <select id="pilihDokumenHewan"></select>
+            </div>
+            <div class="form-group">
+              <label for="inputCid">CID Dokumen (dari Pinata)</label>
+              <input id="inputCid" class="mono-input" placeholder="Contoh: bafkrei..." autocomplete="off">
+            </div>
+            <button type="submit" id="btnSimpanDokumen" class="btn-primary btn-full">Tautkan Dokumen ke Blockchain</button>
+          </form>
+          <p id="elSimpanDokumen" class="tx">Belum ada dokumen ditautkan.</p>
+          <div id="dokumen" style="margin-top: 12px;"></div>
+        </section>
+      </div>
+
+      <!-- Kolom Kanan: Live Feed Event -->
+      <div class="col-feed">
+        <section class="card feed-card" id="seksi-feed">
+          <div class="card-header">
+            <h2>Live Event Feed</h2>
+            <span class="live-indicator">Real-Time</span>
+          </div>
+          <p class="muted-hint" style="margin-top:0;">Riwayat &amp; pembaruan langsung dari log transaksi smart contract.</p>
+
+          <div class="filter-bar">
+            <select id="pilihFeedHewan">
+              <option value="">Semua hewan</option>
+            </select>
+            <button id="btnFilterFeed" class="btn-secondary">Filter</button>
+          </div>
+
+          <div id="elFeed" class="feed-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>dApp QurbanChain</strong> &middot; Teknologi &amp; Rekayasa Blockchain &middot; Informatika UIN Siber Syekh Nurjati Cirebon</p>
+  </footer>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>

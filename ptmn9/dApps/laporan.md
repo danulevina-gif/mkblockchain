@@ -1,0 +1,43 @@
+# integrasi front end dan web3 #
+
+## langkah praktikum ##
+
+1. cek instalasi node dan npm (node -v, npm -v)
+2. jika belum tersedia install via https://nodejs.org/id/download
+3. bukti node js dan npm
+![alt text](<Screenshot 2026-10-26 134842.png>)
+
+4. buat folder baru dengan nama dApps
+
+![alt text](image.png)
+
+5. cd ptmn9/dApps
+6. npm init -y
+7. install framework hardhat
+npm install --save-dev hardhat 
+
+8. menjalankan hardhat (npx hardhat --init)
+
+9. unduh dan tempatkan file smart contract yang dibuat dari remix.id ke folder contracts
+
+10. compile projek dApps dengan perintah (npx hardhat compile)
+![alt text](image-1.png)
+
+11. menjalankan node untuk mendapatkan aktor dan address (npx hardhat node)
+![alt text](image-2.png)
+
+12. Membuat script deploy.js di dalam folder scripts
+
+13. Deploy smart contract ke jaringan lokal (npx hardhat run scripts/deploy.js --network localhost) hingga mendapatkan alamat kontrak ( 0x5FbDB2315678afecb367f032d93F642f64180aa3)
+![alt text](image-3.png)
+
+14. Membuat file `index.html` dan `app.js` di dalam folder `dApps` untuk menghubungkan antarmuka web dengan MetaMask dan smart contract menggunakan `ethers.js`.
+
+15. Instal ekstensi MetaMask pada browser
+16. Login atau buat akun wallet baru di MetaMask
+17. Membuat custom network baru dengan nama Hardhat Local (RPC URL: http://127.0.0.1:8545, Chain ID: 31337, Currency: ETH)
+18. Mengimpor salah satu akun pengujian dari output `npx hardhat node` ke MetaMask menggunakan Private Key pada jaringan Hardhat Local hingga saldo 10000 ETH tampil.
+![alt text](image-4.png)
+19. Menjalankan proyek `dApps` menggunakan server lokal (`npx serve .`) melalui terminal dan membuka alamat `http://localhost:3000` di browser.
+20. Menghubungkan aplikasi web dengan MetaMask melalui tombol **Connect Wallet** hingga alamat wallet aktif (`0x70997970c51812dc3a010c7d01b50e0d17dc79c8`), saldo `10000.0 ETH`, dan data on-chain dari smart contract tampil di halaman web.
+![alt text](<Screenshot 2026-12-13 121512.png>)
